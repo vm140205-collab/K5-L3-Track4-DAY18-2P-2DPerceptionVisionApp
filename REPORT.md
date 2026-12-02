@@ -16,6 +16,8 @@ Dùng hồi quy ridge có ba đầu vào: diện tích vùng tối, số vùng t
 
 Train và chọn mô hình trên CPU (WSL, Python 3.12), lệnh train chạy khoảng 3,4 giây theo đồng hồ hệ thống ở lượt ghi log. Ưu tiên MAE val thấp hơn; nếu bằng nhau, ưu tiên recall thiếu cao hơn, tỷ lệ báo thiếu nhầm thấp hơn rồi ít đặc trưng hơn. [`docs/train-log.csv`](docs/train-log.csv) chứa cấu hình và số đo val; mô hình đã chốt ở [`models/tray.json`](models/tray.json).
 
+Tái chạy trên Windows, Python 3.10 với đúng phiên bản trong `requirements.txt` cho cùng log train và cùng mô hình được chọn. Trọng số chỉ lệch ở các chữ số làm tròn cuối, nên so `tray.json` từng byte giữa hai máy có thể báo khác.
+
 ## 4. Đo trung thực
 
 Kết quả test: Exact accuracy = 0.933333
@@ -35,7 +37,17 @@ Tập test cân bằng số vòng và chỉ có ba phiên sinh từ cùng một 
 
 ## 5. App
 
-CLI nhận một ảnh và số vòng mục tiêu từ 1 đến 4. Nó đọc trọng số đã lưu, đếm vòng, rồi trả số dự đoán và một trong ba trạng thái: `short` (thiếu), `ok` (đủ), `extra` (thừa). `difference` là số vòng đang thiếu hoặc thừa. Demo dùng ảnh validation đếm được 2 vòng và báo thiếu 1 khi mục tiêu là 3.
+CLI nhận một ảnh và số vòng mục tiêu từ 1 đến 4. Nó đọc trọng số đã lưu, đếm vòng, rồi trả số dự đoán và một trong bốn trạng thái: `short` (thiếu), `ok` (đủ), `extra` (thừa), `review` (cần kiểm tay). `difference` là số vòng đang thiếu hoặc thừa. Demo dùng ảnh validation đếm được 2 vòng và báo thiếu 1 khi mục tiêu là 3.
+
+Mô hình chỉ học khay có 0–4 vòng nên số đếm bị chặn ở 4. Trước khi có `review`, khay sáu vòng với mục tiêu 4 sẽ bị báo `ok`. Giờ app xem số vùng tối đủ lớn trước: nếu hơn 4 thì không đưa ra số đếm mà yêu cầu người dùng kiểm tay. Giới hạn 4 lấy từ phạm vi nhãn train, không chỉnh theo lỗi test. Trọng số và số đo ở mục 4 không đổi.
+
+Thử luật này trên ảnh sinh mới, dùng cấu hình ánh sáng của các phiên val: bắt được 44/60 ảnh năm vòng và 60/60 ảnh sáu vòng, báo nhầm 0/60 ảnh val có 0–4 vòng. Log ở [`docs/overflow-check.txt`](docs/overflow-check.txt). Những ảnh năm vòng bị sót có hai vòng dính nhau, chỉ còn bốn vùng tối. Với mục tiêu 4, các ảnh này vẫn có thể bị báo `ok`, nên `review` giảm rủi ro chứ chưa loại bỏ hết.
+
+Trang web ở [`src/web.py`](src/web.py) và [`src/web.html`](src/web.html) dùng cùng hàm `check` với CLI. Người dùng chọn ảnh và số vòng cần có, trang hiện kết luận kèm một hàng vòng: vòng đậm là đã đếm được, nét đứt là còn thiếu, màu cam là thừa. Máy chủ chỉ nghe trên `127.0.0.1` và không lưu ảnh tải lên.
+
+![Trang web báo thiếu một vòng](docs/demo/web-short.png)
+
+![Trang web yêu cầu kiểm tay khi khay có sáu vòng](docs/demo/web-review.png)
 
 Demo: docs/demo/result.png
 
@@ -54,7 +66,10 @@ Dùng Python 3.10–3.12. Chạy từ gốc repo; có thể chạy demo bằng m
 ```sh
 python -m pip install -r requirements.txt
 python -m src.tray check models/tray.json docs/demo/input.png --target 3
+python -m src.web
 ```
+
+Lệnh cuối mở trang web ở `http://127.0.0.1:8018`. Nhấn Ctrl+C để dừng, thêm `--port` nếu cổng đã bị dùng.
 
 Để tái tạo dữ liệu, log, model và ảnh lỗi mà không ghi đè bản nộp:
 
@@ -63,6 +78,7 @@ python -m src.tray generate runs/data
 python -m src.tray train runs/data runs/tray.json runs/train-log.csv
 python -m src.tray evaluate runs/data runs/tray.json runs/test-metrics.txt runs/test-errors.png runs/test-audit.png
 python -m src.tray check runs/tray.json docs/demo/input.png --target 3 --demo runs/demo.png
+python -m src.tray overflow runs/data runs/tray.json runs/overflow-check.txt
 python -m unittest discover -s tests
 python verify.py
 ```

@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import io
 import json
 from pathlib import Path
 
@@ -158,9 +159,32 @@ def load_model(path):
 
 
 def check(model, photo, target):
-    count = int(predict(model, features(photo)))
+    found = features(photo)
+    if found[1] > MAX_COUNT:
+        # The model was only trained on 0-4 parts; its clipped count would hide the surplus.
+        return dict(count=None, target=target, status='review', difference=None)
+    count = int(predict(model, found))
     status = 'short' if count < target else 'extra' if count > target else 'ok'
     return dict(count=count, target=target, status=status, difference=abs(count - target))
+
+
+def overflow(root, model_path, log_path):
+    """Measure the out-of-range warning on new 5-6 part images and on validation."""
+    model = load_model(model_path)
+    rng = np.random.default_rng(2500)
+    lines = []
+    for count in (5, 6):
+        flagged = 0
+        for index in range(60):
+            photo = io.BytesIO()
+            render(count, rng, *SESSIONS['val'][index % 3]).save(photo, 'PNG')
+            flagged += check(model, photo, MAX_COUNT)['status'] == 'review'
+        lines.append(f'true_{count}_review: {flagged}/60')
+    rows, x, _ = read_split(root, 'val')
+    lines.append(f'val_0_to_4_false_review: {int((x[:, 1] > MAX_COUNT).sum())}/{len(rows)}')
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    log_path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    print('\n'.join(lines))
 
 
 def sheet(examples, path, title):
@@ -212,7 +236,8 @@ def main():
     generate_cmd.add_argument('data', type=Path)
     train_cmd = commands.add_parser('train')
     eval_cmd = commands.add_parser('evaluate')
-    for cmd in (train_cmd, eval_cmd):
+    over_cmd = commands.add_parser('overflow')
+    for cmd in (train_cmd, eval_cmd, over_cmd):
         cmd.add_argument('data', type=Path)
         cmd.add_argument('model', type=Path)
         cmd.add_argument('log', type=Path)
@@ -230,11 +255,16 @@ def main():
         train(args.data, args.model, args.log)
     elif args.command == 'evaluate':
         evaluate(args.data, args.model, args.log, args.errors, args.audit)
+    elif args.command == 'overflow':
+        overflow(args.data, args.model, args.log)
     else:
         result = check(load_model(args.model), args.image, args.target)
         if args.demo:
-            sheet([(args.image, f"Count {result['count']} | Target {result['target']}",
-                    f"{result['status'].upper()}: {result['difference']}")], args.demo, 'Tray check')
+            over = result['status'] == 'review'
+            count = f'>{MAX_COUNT}' if over else result['count']
+            verdict = 'REVIEW BY HAND' if over else f"{result['status'].upper()}: {result['difference']}"
+            sheet([(args.image, f"Count {count} | Target {result['target']}", verdict)],
+                  args.demo, 'Tray check')
         print(json.dumps(result))
 
 

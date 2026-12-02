@@ -9,7 +9,10 @@ App đếm vòng đệm trên ảnh và báo thiếu/thừa so với số cần 
 ```sh
 python -m pip install -r requirements.txt
 python -m src.tray check models/tray.json docs/demo/input.png --target 3
+python -m src.web
 ```
+
+Lệnh cuối chạy trang web ở `http://127.0.0.1:8018`.
 
 Ảnh mẫu có hai vòng; CLI báo `short` và `difference: 1`. Xem [demo](docs/demo/result.png), [báo cáo và cách tái tạo](REPORT.md) hoặc [phân công nhóm](TEAM.md).
 
