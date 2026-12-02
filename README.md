@@ -2,6 +2,19 @@
 
 **K5 · L3 · Track 4 · Day 18.** Làm cá nhân hoặc theo nhóm. Thời lượng trên lớp là 2 giờ.
 
+## Bài làm nhóm 2P: Kiểm khay
+
+App đếm vòng đệm trên ảnh và báo thiếu/thừa so với số cần đóng bộ. Demo và số đo hiện tại dùng **ảnh tổng hợp**, không phải ảnh chụp thật.
+
+```sh
+python -m pip install -r requirements.txt
+python -m src.tray check models/tray.json docs/demo/input.png --target 3
+```
+
+Ảnh mẫu có hai vòng; CLI báo `short` và `difference: 1`. Xem [demo](docs/demo/result.png), [báo cáo và cách tái tạo](REPORT.md) hoặc [phân công nhóm](TEAM.md).
+
+## Đề bài gốc
+
 Tự chuẩn bị một bộ dữ liệu, train hoặc fine-tune mô hình trên bộ đó, rồi làm app dùng mô hình để đếm, cảnh báo hoặc hỗ trợ một quyết định. Xem [checkpoint](CHECKPOINTS.md), [quy định](RULES.md), [cách nộp](SUBMISSION.md) và [rubric](RUBRIC.md).
 
 Bạn chọn chủ đề, công cụ và mục tiêu chất lượng cho app. Rubric chấm cách làm, cách đo và khả năng chạy lại.

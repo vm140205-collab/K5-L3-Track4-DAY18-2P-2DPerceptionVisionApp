@@ -1,0 +1,15 @@
+model: area_components
+test_images: 60
+test_sessions: 3
+benchmark_target: 3
+true_shortages: 36
+true_non_shortages: 24
+mae: 0.066667
+exact_accuracy: 0.933333
+shortage_recall: 1.000000
+false_alert_rate: 0.000000
+count_errors: 4
+test-01/04.png: True 1 | Pred 2
+test-02/07.png: True 2 | Pred 1
+test-02/09.png: True 4 | Pred 3
+test-03/02.png: True 1 | Pred 2
