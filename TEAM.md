@@ -12,8 +12,8 @@
 ## Kiểm tra trước khi nộp
 
 - **Đã có bằng chứng kỹ thuật:** [bảng rà nhãn có AI hỗ trợ](docs/test-label-audit.csv) khớp 60/60 ảnh; các tập không chung mã phiên hoặc pixel trùng hệt; chạy lại trên mô hình đã chốt cho cùng log test và cùng bốn ảnh lỗi.
-- **Chờ Minh:** tự kiểm tra nhãn/ảnh lỗi, chạy CLI từ README và ghi phần Minh đã làm bên dưới.
-- **Chờ Lâm:** chạy lại train và demo, kiểm ba trạng thái thiếu/đủ/thừa, đối chiếu bốn ảnh lỗi với log và ghi phần Lâm đã làm bên dưới.
+- **Minh đã xác nhận:** tự tái tạo dữ liệu, rà nhãn test, đối chiếu bốn ảnh đếm sai và chạy CLI.
+- **Lâm đã ghi nhận:** chạy lại train, đo test, thử CLI với ba mục tiêu và mở trang web. Chưa ghi nhận lượt đối chiếu độc lập bốn ảnh lỗi.
 - **Chưa chốt bản nộp:** chỉ chốt sau khi cả hai xác nhận và kiểm tra lại repo công khai.
 
 ## Đóng góp cá nhân (INDIVIDUAL)
@@ -22,7 +22,9 @@ Mỗi người điền phần mình thực sự hoàn thành và một điều �
 
 ### NguyenVanMinh-2A202604114
 
-<!-- Minh điền sau khi làm và kiểm tra phần của mình. -->
+**Phần đã làm.** Tôi tự tái tạo bộ dữ liệu tổng hợp, rà nhãn test và đối chiếu bốn ảnh đếm sai với kết quả trong báo cáo. Tôi cũng chạy CLI trên ảnh mẫu để kiểm tra cách app báo kết quả.
+
+**Điều rút ra.** Hai vòng chạm nhau có thể bị gộp thành một vùng, còn một vòng lớn có thể làm mô hình đếm dư. Xem từng ảnh sai giúp phân biệt hai kiểu lỗi này; chỉ nhìn độ chính xác chung thì không thấy được.
 
 ### TranTungLam-2A202603893
 
