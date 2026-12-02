@@ -9,6 +9,13 @@
 
 Đây là **phân công đề xuất**, không phải xác nhận đã hoàn thành. Trước khi nộp, người phụ trách dữ liệu chạy CLI từ README; người phụ trách app đối chiếu độc lập bốn ảnh lỗi với log test. Cả hai cùng đọc báo cáo, thử các đường dẫn và chạy `python verify.py`.
 
+## Kiểm tra trước khi nộp
+
+- **Đã có bằng chứng kỹ thuật:** [bảng rà nhãn có AI hỗ trợ](docs/test-label-audit.csv) khớp 60/60 ảnh; các tập không chung mã phiên hoặc pixel trùng hệt; chạy lại trên mô hình đã chốt cho cùng log test và cùng bốn ảnh lỗi.
+- **Chờ Minh:** tự kiểm tra nhãn/ảnh lỗi, chạy CLI từ README và ghi phần Minh đã làm bên dưới.
+- **Chờ Lâm:** chạy lại train và demo, kiểm ba trạng thái thiếu/đủ/thừa, đối chiếu bốn ảnh lỗi với log và ghi phần Lâm đã làm bên dưới.
+- **Chưa chốt bản nộp:** chỉ chốt sau khi cả hai xác nhận và kiểm tra lại repo công khai.
+
 ## Đóng góp cá nhân (INDIVIDUAL)
 
 Mỗi người điền phần mình thực sự hoàn thành và một điều đã học trước khi nộp.
